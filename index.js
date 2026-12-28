@@ -1466,6 +1466,70 @@ function isDuplicateMessage(id) {
 }
 
 const channelReplyLocks = new Map(); // channelId -> { until, why }
+/* ------------------------------------------------------------------ */
+/* Double-text guards: one answer per message, never the same text twice.*/
+/* ------------------------------------------------------------------ */
+
+const answeredTriggers = new Map(); // `${channelId}:${messageId}` -> ts
+const recentReplies = new Map(); // channelId -> { text, at }
+const TRIGGER_TTL_MS = 10 * 60 * 1000;
+const DUP_REPLY_WINDOW_MS = 90 * 1000;
+
+function pruneAnsweredTriggers(now) {
+  if (answeredTriggers.size < 400) return;
+  for (const [k, ts] of answeredTriggers) if (now - ts > TRIGGER_TTL_MS) answeredTriggers.delete(k);
+}
+
+/** Already answered this exact user message? (double schedule / restart catch-up) */
+function alreadyAnswered(channelId, messageId) {
+  if (!channelId || !messageId) return false;
+  const ts = answeredTriggers.get(`${channelId}:${messageId}`) || 0;
+  return Date.now() - ts < TRIGGER_TTL_MS;
+}
+
+function markAnswered(channelId, messageId) {
+  if (!channelId || !messageId) return;
+  const now = Date.now();
+  answeredTriggers.set(`${channelId}:${messageId}`, now);
+  pruneAnsweredTriggers(now);
+}
+
+function normalizeForCompare(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Word overlap ratio (0..1) between two replies, stop-words ignored by length. */
+function replySimilarity(a, b) {
+  const A = new Set(normalizeForCompare(a).split(" ").filter((w) => w.length > 3));
+  const B = new Set(normalizeForCompare(b).split(" ").filter((w) => w.length > 3));
+  if (!A.size || !B.size) return 0;
+  let shared = 0;
+  for (const w of A) if (B.has(w)) shared++;
+  return shared / Math.min(A.size, B.size);
+}
+
+/** True when this channel just received essentially the same answer. */
+function isDuplicateReply(channelId, text) {
+  const last = recentReplies.get(channelId);
+  if (!last) return false;
+  if (Date.now() - last.at > DUP_REPLY_WINDOW_MS) return false;
+  return replySimilarity(last.text, text) >= 0.7;
+}
+
+function rememberReply(channelId, text) {
+  if (!channelId) return;
+  recentReplies.set(channelId, { text, at: Date.now() });
+  if (recentReplies.size > 300) {
+    const now = Date.now();
+    for (const [k, v] of recentReplies) if (now - v.at > DUP_REPLY_WINDOW_MS) recentReplies.delete(k);
+  }
+}
+
 function acquireChannelReplyLock(channelId, why = "reply", ttlMs = 45000) {
   const now = Date.now();
   const cur = channelReplyLocks.get(channelId);
@@ -1603,6 +1667,16 @@ async function runGeneralAssistantReply(message, opts = {}) {
   if (!reply) return;
   const text = sanitizeMentions(reply.length > 700 ? reply.slice(0, 700) + "…" : reply);
   chatCooldownAt.set(channel.id, Date.now());
+  if (alreadyAnswered(channel.id, message.id)) {
+    console.log(`[ai-chat] ${channel.name}: already answered that message — skipping duplicate`);
+    return;
+  }
+  if (isDuplicateReply(channel.id, text)) {
+    console.log(`[ai-chat] ${channel.name}: near-identical reply just went out — skipping duplicate`);
+    return;
+  }
+  markAnswered(channel.id, message.id);
+  rememberReply(channel.id, text);
   const sent = await channel.send({ content: text, allowedMentions: { parse: [] } }).catch(() => null);
   await addCleanupReaction(sent);
   markBotConversation(channel.id, message.author.id);
@@ -3078,6 +3152,18 @@ async function runAiReply(channel, ticket, opts = {}) {
   fresh.lastAnsweredAt = Date.now();
   saveTickets();
 
+  // Never double-text: one answer per user message, and never the same answer twice.
+  if (alreadyAnswered(channel.id, opts.triggerId)) {
+    console.log(`[ai] ${channel.name}: already answered that message — skipping duplicate`);
+    return;
+  }
+  if (isDuplicateReply(channel.id, text)) {
+    console.log(`[ai] ${channel.name}: near-identical reply just went out — skipping duplicate`);
+    return;
+  }
+  markAnswered(channel.id, opts.triggerId);
+  rememberReply(channel.id, text);
+
   const sent = await channel
     .send({
       content: text,
@@ -3172,7 +3258,7 @@ async function handleTicketMessage(message) {
         ticket.lastTakeoverBy = message.author.id;
         saveTickets();
         console.log(`[ai] ${channel.name}: staff (${message.author.tag}) pinged the bot — handing over`);
-        if (aiCfg.enabled) scheduleAiReply(channel, ticket, { takeover: true });
+        if (aiCfg.enabled) scheduleAiReply(channel, ticket, { takeover: true, triggerId: message.id });
         return;
       }
       // Staff / owner asked the bot something directly — answer THEM as the owner's
@@ -3226,13 +3312,13 @@ async function handleTicketMessage(message) {
     // Staff pinged the bot to take back over — answer the user's latest message fast.
     ticket.takeoverPending = false;
     saveTickets();
-    scheduleAiReply(channel, ticket, { takeover: true });
+    scheduleAiReply(channel, ticket, { takeover: true, triggerId: message.id });
   } else if (ticket.staffPaused) {
     // Staff handled this ticket before. Give them time to answer the new message;
     // if they stay silent, the AI steps back in after staffTimeoutSeconds.
-    scheduleAiReply(channel, ticket, { escalated: true });
+    scheduleAiReply(channel, ticket, { escalated: true, triggerId: message.id });
   } else {
-    scheduleAiReply(channel, ticket, {});
+    scheduleAiReply(channel, ticket, { triggerId: message.id });
   }
 }
 
