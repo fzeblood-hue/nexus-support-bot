@@ -82,21 +82,31 @@
         "role": "assistant",
         "text": "There's no password — the key is generated for free through the key system. Here's exactly what to do: 1. Go to <#1573691257392209950> 2. Click **Get Loadstring** on the Greenville panel 3. Click **Get key** — this opens a link 4. Complete the steps on that page (it's free, no pa",
         "at": 1798486420810
+      },
+      {
+        "role": "user",
+        "text": "I have to wait 58 minutes. There is free.",
+        "at": 1798486720740
+      },
+      {
+        "role": "assistant",
+        "text": "That 58-minute timer is from the free key link — it's a waiting period before you can grab the key for free. There's no way to skip it, unfortunately. Once the timer hits zero: 1. Copy the key it gives you. 2. Go back to <#1573691257392209950> and click **Redeem Key** on the LuaP",
+        "at": 1798486720740
       }
     ],
-    "memorySummary": "user: Two dollars for a script I’m not paying for that | assistant: The key process is completely free — you don't need to pay anything. Here's how it works: 1. Go to <#1573691257392209950> and click **Get Loadstring** on the Greenville panel. 2. Click **Get key** — this opens a link where you complete some steps (like visiting a page or clicking | user: What’s the Greenville key password? | assistant: It's free — you don't pay anything. Here's how to get the Greenville script: 1. Go to <#1573691257392209950> and click **Get Loadstring** on the Greenville panel. 2. Click **Get key**. 3. Complete the steps on the link that opens, then copy the key it gives you. 4. Back on the pa | user: Ok | assistant: There's no password — the key is generated for free through the key system. Here's exactly what to do: 1. Go to <#1573691257392209950> 2. Click **Get Loadstring** on the Greenville panel 3. Click **Get key** — this opens a link 4. Complete the steps on that page (it's free, no pa",
-    "turnCount": 9,
-    "updatedAt": "2026-12-28T19:33:40.810Z",
-    "lastBotReplyAt": 1798486420810,
-    "aiReplies": 5,
-    "lastAnsweredAt": 1798486420810,
-    "staffPaused": false,
-    "lastStaffAt": 0,
-    "lastUserAt": 1798486417192,
+    "memorySummary": "user: What’s the Greenville key password? | assistant: It's free — you don't pay anything. Here's how to get the Greenville script: 1. Go to <#1573691257392209950> and click **Get Loadstring** on the Greenville panel. 2. Click **Get key**. 3. Complete the steps on the link that opens, then copy the key it gives you. 4. Back on the pa | user: Ok | assistant: There's no password — the key is generated for free through the key system. Here's exactly what to do: 1. Go to <#1573691257392209950> 2. Click **Get Loadstring** on the Greenville panel 3. Click **Get key** — this opens a link 4. Complete the steps on that page (it's free, no pa | user: I have to wait 58 minutes. There is free. | assistant: That 58-minute timer is from the free key link — it's a waiting period before you can grab the key for free. There's no way to skip it, unfortunately. Once the timer hits zero: 1. Copy the key it gives you. 2. Go back to <#1573691257392209950> and click **Redeem Key** on the LuaP",
+    "turnCount": 11,
+    "updatedAt": "2026-12-28T19:38:40.740Z",
+    "lastBotReplyAt": 1798486720740,
+    "aiReplies": 6,
+    "lastAnsweredAt": 1798486720740,
+    "staffPaused": true,
+    "lastStaffAt": 1798486767772,
+    "lastUserAt": 1798486706695,
     "takeoverPending": false,
     "lastTakeoverAt": 1798486420810,
     "lastTakeoverBy": null,
-    "lastUserText": "Ok",
+    "lastUserText": "I have to wait 58 minutes. There is free.",
     "lastIntent": "general"
   }
 }

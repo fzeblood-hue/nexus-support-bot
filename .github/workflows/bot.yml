@@ -1,0 +1,45 @@
+name: nexus-bot
+
+# Free 24/7 hosting on GitHub's own runners — no card, no panel, no PC.
+# Each run holds the bot connection for ~5h50m; the hourly schedule keeps a
+# queued run ready so the next one starts the moment this one ends.
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+# One bot instance at a time. New runs wait in the queue instead of killing
+# the live one, so the connection is handed over instead of dropped.
+concurrency:
+  group: nexus-bot
+  cancel-in-progress: false
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 357
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --omit=dev
+
+      - name: Run Nexus bot
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          CLIENT_ID: "1586465558885306502"
+          GUILD_ID: "1564089575410770082"
+          # Render-style health listener stays off in Actions (no inbound port).
+          NODE_OPTIONS: "--max-old-space-size=384"
+        # 21_000s = 5h50m. Clean SIGTERM lets the bot close its gateway socket
+        # before the job ends, so the next run's login isn't a ghost session.
+        run: |
+          set -o pipefail
+          timeout --signal=SIGTERM --kill-after=30 21000 node index.js 2>&1 | tee bot-run.log || true
+          echo "--- run window closed ---"
+          tail -n 20 bot-run.log || true
