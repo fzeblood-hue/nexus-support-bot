@@ -42,13 +42,61 @@
         "role": "assistant",
         "text": "My task is to help people with their questions: to answer honestly and usefully, in the language of the person, and not to help with prohibited or harmful things.",
         "at": 1798485715255
+      },
+      {
+        "role": "user",
+        "text": "Nexus",
+        "at": 1798486157782
+      },
+      {
+        "role": "assistant",
+        "text": "To get the Greenville script, go to <#1573691257392209950> and follow these steps: 1. Click **Get Loadstring** on the LuaProtect panel for Greenville. 2. Click **Get key**. 3. Complete the process on the link that opens, then copy the key. 4. Go back to the panel, click **Redeem ",
+        "at": 1798486157782
+      },
+      {
+        "role": "user",
+        "text": "Two dollars for a script I’m not paying for that",
+        "at": 1798486322800
+      },
+      {
+        "role": "assistant",
+        "text": "The key process is completely free — you don't need to pay anything. Here's how it works: 1. Go to <#1573691257392209950> and click **Get Loadstring** on the Greenville panel. 2. Click **Get key** — this opens a link where you complete some steps (like visiting a page or clicking",
+        "at": 1798486322800
+      },
+      {
+        "role": "user",
+        "text": "What’s the Greenville key password?",
+        "at": 1798486390426
+      },
+      {
+        "role": "assistant",
+        "text": "It's free — you don't pay anything. Here's how to get the Greenville script: 1. Go to <#1573691257392209950> and click **Get Loadstring** on the Greenville panel. 2. Click **Get key**. 3. Complete the steps on the link that opens, then copy the key it gives you. 4. Back on the pa",
+        "at": 1798486390426
+      },
+      {
+        "role": "user",
+        "text": "Ok",
+        "at": 1798486420810
+      },
+      {
+        "role": "assistant",
+        "text": "There's no password — the key is generated for free through the key system. Here's exactly what to do: 1. Go to <#1573691257392209950> 2. Click **Get Loadstring** on the Greenville panel 3. Click **Get key** — this opens a link 4. Complete the steps on that page (it's free, no pa",
+        "at": 1798486420810
       }
     ],
-    "memorySummary": "assistant: My task is to help people with their questions: to answer honestly and usefully, in the language of the person, and not to help with prohibited or harmful things.",
-    "turnCount": 1,
-    "updatedAt": "2026-12-28T19:21:55.255Z",
-    "lastBotReplyAt": 1798485715255,
-    "aiReplies": 1,
-    "lastAnsweredAt": 1798485715255
+    "memorySummary": "user: Two dollars for a script I’m not paying for that | assistant: The key process is completely free — you don't need to pay anything. Here's how it works: 1. Go to <#1573691257392209950> and click **Get Loadstring** on the Greenville panel. 2. Click **Get key** — this opens a link where you complete some steps (like visiting a page or clicking | user: What’s the Greenville key password? | assistant: It's free — you don't pay anything. Here's how to get the Greenville script: 1. Go to <#1573691257392209950> and click **Get Loadstring** on the Greenville panel. 2. Click **Get key**. 3. Complete the steps on the link that opens, then copy the key it gives you. 4. Back on the pa | user: Ok | assistant: There's no password — the key is generated for free through the key system. Here's exactly what to do: 1. Go to <#1573691257392209950> 2. Click **Get Loadstring** on the Greenville panel 3. Click **Get key** — this opens a link 4. Complete the steps on that page (it's free, no pa",
+    "turnCount": 9,
+    "updatedAt": "2026-12-28T19:33:40.810Z",
+    "lastBotReplyAt": 1798486420810,
+    "aiReplies": 5,
+    "lastAnsweredAt": 1798486420810,
+    "staffPaused": false,
+    "lastStaffAt": 0,
+    "lastUserAt": 1798486417192,
+    "takeoverPending": false,
+    "lastTakeoverAt": 1798486420810,
+    "lastTakeoverBy": null,
+    "lastUserText": "Ok",
+    "lastIntent": "general"
   }
 }
