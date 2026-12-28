@@ -29,5 +29,26 @@
     "memoryLog": [],
     "memorySummary": "",
     "turnCount": 0
+  },
+  "1587188749534494720": {
+    "channelId": "1587188749534494720",
+    "userId": "964655947832242279",
+    "createdAt": "2026-12-28T19:21:27.488Z",
+    "closed": false,
+    "greeted": true,
+    "faqAsked": false,
+    "memoryLog": [
+      {
+        "role": "assistant",
+        "text": "My task is to help people with their questions: to answer honestly and usefully, in the language of the person, and not to help with prohibited or harmful things.",
+        "at": 1798485715255
+      }
+    ],
+    "memorySummary": "assistant: My task is to help people with their questions: to answer honestly and usefully, in the language of the person, and not to help with prohibited or harmful things.",
+    "turnCount": 1,
+    "updatedAt": "2026-12-28T19:21:55.255Z",
+    "lastBotReplyAt": 1798485715255,
+    "aiReplies": 1,
+    "lastAnsweredAt": 1798485715255
   }
 }

@@ -370,6 +370,7 @@ async function postTicketCreatedCard(channel, user, opts = {}) {
   return channel
     .send({
       content: opts.pingStaff ? `${user.toString()} ${staffMention()}` : `${user.toString()}`,
+      allowedMentions: { users: [user.id], roles: [], parse: [] },
       embeds: [welcome],
       components: [row]
     })
@@ -1600,7 +1601,7 @@ async function runGeneralAssistantReply(message, opts = {}) {
     if (hit) reply = hit.answer;
   }
   if (!reply) return;
-  const text = reply.length > 700 ? reply.slice(0, 700) + "…" : reply;
+  const text = sanitizeMentions(reply.length > 700 ? reply.slice(0, 700) + "…" : reply);
   chatCooldownAt.set(channel.id, Date.now());
   const sent = await channel.send({ content: text, allowedMentions: { parse: [] } }).catch(() => null);
   await addCleanupReaction(sent);
@@ -1709,6 +1710,46 @@ function isContinuingBotConversation(message) {
   // Talking to a specific other person, not the bot.
   const others = [...(message.mentions?.users?.values?.() || [])].filter((u) => u.id !== client.user?.id);
   if (others.length > 0) return false;
+  return true;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ping hygiene: the bot only notifies the person it is answering.      */
+/* ------------------------------------------------------------------ */
+
+/** Strip @everyone/@here, user and role mentions out of AI-written text so a
+ *  reply can never ping somebody who wasn't part of the conversation. */
+function sanitizeMentions(text) {
+  return String(text || "")
+    .replace(/@everyone/gi, "everyone")
+    .replace(/@here/gi, "here")
+    .replace(/<@!?(\d{15,25})>/g, (_m, id) => (id === client.user?.id ? "Nexus" : ""))
+    .replace(/<@&(\d{15,25})>/g, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+/* "shut up" / "stop talking" in a channel = go quiet there for a while. */
+const SNOOZE_MS = 10 * 60 * 1000;
+const channelSnoozeUntil = new Map();
+
+function wantsBotQuiet(text) {
+  const t = String(text || "").toLowerCase().replace(/[^a-z0-9'!? ]/g, " ").replace(/\s+/g, " ").trim();
+  if (!t || t.length > 60) return false;
+  return /^(?:please |pls |ok |okay |alright )?(?:shut ?up|shut it|stfu|stop(?: talking| it| replying| answering)?|be quiet|quiet|silence|enough|shush|go away|nobody asked|no one asked|leave me alone|hush)\b/.test(t) && !/\?/.test(t);
+}
+
+function snoozeChannel(channelId) {
+  if (!channelId) return;
+  channelSnoozeUntil.set(channelId, Date.now() + SNOOZE_MS);
+}
+
+function isChannelSnoozed(channelId) {
+  const until = channelSnoozeUntil.get(channelId) || 0;
+  if (until <= Date.now()) {
+    channelSnoozeUntil.delete(channelId);
+    return false;
+  }
   return true;
 }
 
@@ -2693,6 +2734,20 @@ async function handleGeneralMessage(message) {
   if (!message.guild || message.author.bot) return;
   const channel = message.channel;
   if (isTicketChannel(channel)) return;
+  // Told to be quiet here — ack once, then stay silent until called by name.
+  if (wantsBotQuiet(message.content) && !isStaff(message.member) && !isDirectBotMention(message)) {
+    snoozeChannel(channel.id);
+    await channel
+      .send({ content: "Alright — going quiet here. Say my name if you need me again.", allowedMentions: { parse: [] } })
+      .catch(() => {});
+    console.log(`[ai-chat] ${channel.name}: ${message.author.tag} asked for quiet — snoozed ${Math.round(SNOOZE_MS / 60000)}m`);
+    return;
+  }
+  // Nothing in a snoozed channel except a direct call (or staff) gets an answer.
+  if (isChannelSnoozed(channel.id) && !isDirectBotMention(message) && !isStaff(message.member)) {
+    console.log(`[ai-chat] ${channel.name}: snoozed — ignoring ${message.author.tag}`);
+    return;
+  }
   const mentioned = isBotMentioned(message);
 
   // Staff @mention commands ("unmute him" + @Nexus Ai) run before anything else,
@@ -2984,7 +3039,7 @@ async function runAiReply(channel, ticket, opts = {}) {
       expectSteps: replyIntent === "key" || replyIntent === "error"
     }).catch(() => reply);
   }
-  const text = reply.length > aiCfg.maxReplyChars ? reply.slice(0, aiCfg.maxReplyChars) + "…" : reply;
+  const text = sanitizeMentions(reply.length > aiCfg.maxReplyChars ? reply.slice(0, aiCfg.maxReplyChars) + "…" : reply);
   // Conversation memory: remember what the user asked and what we answered.
   try {
     const recent = await channel.messages.fetch({ limit: 6 }).catch(() => null);
@@ -3007,7 +3062,8 @@ async function runAiReply(channel, ticket, opts = {}) {
     const mins = Math.max(1, Math.round(aiCfg.staffTimeoutSeconds / 60));
     await channel
       .send({
-        content: `${staffMention()} — no staff reply for ${mins} min, the assistant is stepping in.`
+        content: `${staffMention()} — no staff reply for ${mins} min, the assistant is stepping in.`,
+        allowedMentions: { parse: [] }
       })
       .catch(() => {});
   }
@@ -3085,6 +3141,14 @@ async function handleTicketMessage(message) {
 
   const member = message.member;
   const staff = isStaff(member);
+
+  // Someone else's side-chat in a ticket doesn't get the assistant talking —
+  // it only answers the ticket owner, a direct call, or staff.
+  const ticketOwnerId = ticket.userId ? String(ticket.userId) : null;
+  if (!staff && ticketOwnerId && String(message.author.id) !== ticketOwnerId && !isBotMentioned(message)) {
+    console.log(`[ai] ${channel.name}: ${message.author.tag} isn't the ticket owner — staying quiet`);
+    return;
+  }
 
   // Staff / mod / server owner replied → the AI stops and stays quiet…
   // …unless they @mentioned the bot, which means "take over" — hand the ticket back to the AI.
