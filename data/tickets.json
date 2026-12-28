@@ -1,0 +1,33 @@
+{
+  "1585010204624420975": {
+    "channelId": "1585010204624420975",
+    "userId": null,
+    "createdAt": "2026-12-26T22:04:01.459Z",
+    "closed": false,
+    "greeted": true,
+    "staffPaused": true,
+    "lastStaffAt": 1798325848575,
+    "lastTakeoverAt": 1798323826691,
+    "aiReplies": 13,
+    "lastUserAt": 1798325627105,
+    "takeoverPending": false,
+    "lastAnsweredAt": 1798325810177,
+    "lastEscalatedAt": 1798325809978
+  },
+  "1586272085334818879": {
+    "channelId": "1586272085334818879",
+    "userId": null,
+    "createdAt": "2026-12-26T22:08:37.751Z",
+    "closed": false,
+    "greeted": true,
+    "staffPaused": true,
+    "lastStaffAt": 1798450246826,
+    "lastTakeoverAt": 1798323581302,
+    "aiReplies": 6,
+    "takeoverPending": false,
+    "lastAnsweredAt": 1798323833733,
+    "memoryLog": [],
+    "memorySummary": "",
+    "turnCount": 0
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "discord-ticket-bot",
+  "version": "2.0.0",
+  "description": "Automated Discord ticket support bot with FAQ auto-replies, transcripts and logs",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5",
+    "tesseract.js": "^7.0.0"
+  }
+}

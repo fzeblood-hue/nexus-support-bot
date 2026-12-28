@@ -1,0 +1,93 @@
+{
+  "guildId": "1564089575410770082",
+  "ownerIds": ["1190455883164024862"],
+  "staffRoleId": "1564091058562928720",
+  "logChannelId": "1564090220071362590",
+  "transcriptChannelId": "1564090220071362590",
+  "ticketCategoryName": "Support Tickets",
+  "maxTicketsPerUser": 2,
+  "supportedGames": ["Greenville", "Driving Empire"],
+  "filter": {
+    "enabled": true,
+    "muteMinutes": 10,
+    "notifyChannelId": "1564090220071362590",
+    "words": [
+      "nigga", "nigger", "niggas", "niggers", "faggot", "faggots", "fag", "fags",
+      "fuck", "fucks", "fucking", "fucked", "fucker", "motherfucker", "shit", "shits", "shitty",
+      "bitch", "bitches", "cunt", "cunts", "whore", "whores", "slut", "sluts", "asshole", "assholes",
+      "dick", "dicks", "pussy", "retard", "retards", "retarded", "kys", "kill yourself"
+    ]
+  },
+  "channels": {
+    "ticketPanel": "1564089781481242654",
+    "scripts": "1573691257392209950",
+    "key": "1573691257392209950",
+    "howToGetKey": "1574469240264597584",
+    "status": "1573691562926407731",
+    "chat": "1573752439318782033",
+    "announcements": "1564103365334532137"
+  },
+  "ai": {
+    "enabled": true,
+    "responseDelaySeconds": 5,
+    "staffTimeoutSeconds": 180,
+    "historyMessages": 14,
+    "maxReplyChars": 1800,
+    "persona": "Nexus Assistant",
+    "chat": {
+      "enabled": true,
+      "channels": ["1573752439318782033"],
+      "cooldownSeconds": 45,
+      "userCooldownSeconds": 90,
+      "minLength": 8
+    }
+  },
+  "panel": {
+    "title": "🎫 Support Tickets",
+    "description": "Need help? Click the button below to open a support ticket.\n\nA staff member will assist you as soon as possible."
+  },
+  "guides": [
+    {
+      "question": "How do I get a script?",
+      "keywords": ["how do i get a script", "get script", "get the script", "where script", "need script", "want script", "script download", "send script", "script pls", "script please"],
+      "answer": "Scripts are NOT in announcements — the only place to get one is the key channel <#1573691257392209950>:\n1. Go to <#1573691257392209950> and find the LuaProtect panel for your game (Greenville or Driving Empire).\n2. Click **Get Loadstring** on the panel.\n3. Click **Get key**.\n4. Complete the process on the link it opens (Linkvertise unlock steps), then copy the key it gives you.\n5. Go back to the panel, click **Redeem Key** and enter that key.\n6. Once it's redeemed, click **Get Loadstring** — copy the whole loadstring, paste it into your executor and execute it in the game.\nWe only have scripts for **Greenville** and **Driving Empire**. Step-by-step guide: <#1574469240264597584>."
+    },
+    {
+      "question": "How do I get the key for a script?",
+      "keywords": ["get the key", "get key", "key for script", "key system", "how key", "need key", "where key", "script key", "key", "getkey", "linkvertise", "key link", "redeem", "redeem key"],
+      "answer": "You get the key from the key channel <#1573691257392209950> only:\n1. Go to <#1573691257392209950> and click **Get Loadstring** on the LuaProtect panel for your game.\n2. Click **Get key**.\n3. Complete the process on the link that opens, then copy the key it gives you.\n4. Click **Redeem Key** on the panel, paste the key in and confirm.\n5. Redeemed → now click **Get Loadstring** to copy the script and run it.\nA key that hasn't been redeemed will NOT work. Keys expire — generate a fresh one with the same steps. Never share your key. Full guide: <#1574469240264597584>."
+    },
+    {
+      "question": "The script or key isn't working",
+      "keywords": ["script not working", "key not working", "key invalid", "key expired", "key error", "script error", "not working", "broken script", "script wont work", "script broken", "wrong key"],
+      "answer": "Quick fixes to try first:\n1. Did you get your key from <#1573691257392209950> and REDEEM it? Click **Get Loadstring** → **Get key** → complete the steps → copy the key → **Redeem Key** on the panel.\n2. Keys expire — generate a fresh key and redeem it again.\n3. After redeeming, click **Get Loadstring** again and copy the WHOLE loadstring (first line to last).\n4. Update your executor, rejoin the game, then execute the script.\n5. Check <#1573691562926407731> — if the game updated, the script may be patched.\nStill stuck? Send a screenshot of the error/key box here and staff will take a look."
+    },
+    {
+      "question": "Where do I find scripts in this server?",
+      "keywords": ["where scripts", "script channel", "which channel", "find scripts", "list scripts", "scripts channel", "free scripts"],
+      "answer": "Scripts are only given out in the key channel <#1573691257392209950> — never in announcements:\n1. Go to <#1573691257392209950>.\n2. Click **Get Loadstring** on the LuaProtect panel for your game (Greenville or Driving Empire).\n3. Click **Get key**, complete the process, copy the key.\n4. Click **Redeem Key** on the panel and enter it.\n5. Now click **Get Loadstring** to get the script.\nFull walkthrough is in <#1574469240264597584>. If you can't see the channel, ask here or open a ticket."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How long does it take to get a response?",
+      "keywords": ["how long", "response", "reply", "wait", "when", "time"],
+      "answer": "Our staff typically responds within 15-30 minutes during business hours. Your ticket is in the queue and a staff member has been pinged."
+    },
+    {
+      "question": "What information should I include in my ticket?",
+      "keywords": ["what information", "what do i include", "what should i", "details", "describe"],
+      "answer": "Please include your username, a detailed description of the issue, and any relevant screenshots or error messages."
+    },
+    {
+      "question": "Can I reopen a closed ticket?",
+      "keywords": ["reopen", "closed ticket", "re-open", "open again"],
+      "answer": "Closed tickets cannot be reopened. Please create a new ticket if you need further assistance."
+    },
+    {
+      "question": "How do I open or close a ticket?",
+      "keywords": ["how do i open", "how to open", "how do i close", "how to close", "close ticket", "open ticket", "create ticket"],
+      "answer": "Open a ticket by clicking the 🎫 Open Ticket button in the support panel. Inside a ticket, click 🔒 Close Ticket or run /ticket close to close it."
+    }
+  ]
+}

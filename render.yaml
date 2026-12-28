@@ -1,0 +1,19 @@
+services:
+  # Free option: Render web service (free plan spins down after ~15 min idle;
+  # ping https://<service>.onrender.com/health every 5 min with UptimeRobot or
+  # a cron to keep it awake 24/7). Set the 3 env vars in the dashboard.
+  - type: web
+    name: nexus-support-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: CLIENT_ID
+        sync: false
+      - key: GUILD_ID
+        sync: false

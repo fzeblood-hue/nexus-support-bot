@@ -1,0 +1,11 @@
+node_modules
+.env
+*.log
+bot*.pid
+supervisor.pid
+supervisor.js
+run.bat
+autostart.bat
+bot-supervisor.log
+bot-child.log
+data/*.tmp
