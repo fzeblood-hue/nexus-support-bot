@@ -3764,6 +3764,23 @@ client.on(Events.MessageReactionAdd, (reaction, user) => {
   handleCleanupReaction(reaction, user).catch((err) => console.error("Cleanup reaction handler:", err));
 });
 
+// Someone left the server — DM them an invite so they can rejoin if they want.
+client.on(Events.GuildMemberRemove, (member) => {
+  const user = member?.user;
+  if (!user || user.bot) return;
+  const guild = member.guild;
+  if (!guild) return;
+  (async () => {
+    const sent = await sendUserNotice(guild, user, {
+      title: "👋 You left the server",
+      description: `You left **${guild.name}**. If you want to come back, use the invite below — no questions asked.`,
+      color: 0x7c3aed,
+      withInvite: true
+    });
+    if (sent) console.log(`[leave] sent rejoin invite DM to ${user.tag || user.id}`);
+  })().catch((err) => console.error("[leave] rejoin DM failed:", err.message));
+});
+
 client.on(Events.Error, (err) => console.error("Client error:", err));
 client.on(Events.Warn, (info) => console.warn("Client warning:", info));
 
