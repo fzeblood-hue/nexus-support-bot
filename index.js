@@ -2230,7 +2230,9 @@ async function handleStaffMentionCommand(message) {
     if (!prev) {
       // Special-case: "make a ticket..." / "make ticket for ..." (not in STAFF_CMD_RE because "make a message" is announce)
       if (/\bmake\b/i.test(cmdText) && /\bticket\b/i.test(cmdText)) {
-        cmdText = stripBotMentionText(currentText);
+        // Normalize to a verb STAFF_CMD_RE knows so it actually creates the ticket
+        // instead of falling through to the AI (which just claims it did).
+        cmdText = stripBotMentionText(currentText).replace(/^\s*make\b/i, "create");
         cmdMessage = message;
       } else {
         console.log(`[staff-cmd] ${channel.name}: ${message.author.tag} mention "${currentText.slice(0, 80)}" — no command found, handing to AI`);
@@ -2260,11 +2262,15 @@ async function handleStaffMentionCommand(message) {
   // Create/open a ticket (optionally for a named user, optionally add users).
   if ((verb === "create" || verb === "open" || verb === "new" || verb === "make") && /\bticket\b/i.test(cmdText)) {
     const mentioned = [...(cmdMessage.mentions?.users?.values?.() || [])].filter((u) => u.id !== client.user?.id);
-    const nameSource = String(rest || "")
+    // "create a ticket for him/her/them" — pronouns resolve from channel context,
+    // never from fuzzy name matching ("him" would match random usernames).
+    const pronounTarget = /\b(him|her|them|they|that (?:guy|person|user|member)|this (?:guy|person|user|member)|the (?:user|person|guy|member))\b/i.test(rest || "");
+    let nameSource = String(rest || "")
       .replace(/\b(a|the|ticket|for|and|add|to|this|please|pls|can|you|me|make|create|open|new)\b/gi, " ")
       .replace(/<@!?\d+>/g, " ")
       .replace(/\s+/g, " ")
       .trim();
+    if (pronounTarget) nameSource = "";
 
     const resolveByName = async (name) => {
       if (!name || name.length < 2) return null;
@@ -2284,6 +2290,20 @@ async function handleStaffMentionCommand(message) {
     for (const u of mentioned) {
       const m = guild.members.cache.get(u.id) || await guild.members.fetch(u.id).catch(() => null);
       if (m && !targets.find((x) => x.id === m.id)) targets.push(m);
+    }
+    // Pronoun target: whoever last spoke in the channel (not staff, not the bot).
+    if (targets.length === 0 && pronounTarget) {
+      for (const m of recent) {
+        if (m.author?.bot || m.author?.id === message.author.id) continue;
+        const mem = guild.members.cache.get(m.author.id) || await guild.members.fetch(m.author.id).catch(() => null);
+        if (mem && !isStaff(mem)) {
+          targets.push(mem);
+          break;
+        }
+      }
+      if (targets.length === 0) {
+        return reply("Couldn't tell who you mean — mention them or use their name.", false);
+      }
     }
     // try resolving remaining name tokens
     if (targets.length === 0 && nameSource) {
