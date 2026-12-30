@@ -1445,6 +1445,97 @@ const userCooldownAt = new Map(); // userId -> ts
 const chatTimers = new Map(); // channelId -> timeout
 
 /* ------------------------------------------------------------------ */
+/* Verify gate: unverified members typing in chat are told to verify  */
+/* ------------------------------------------------------------------ */
+
+const verifyCfg = {
+  enabled: true,
+  roleIds: [],
+  roleNamePattern: "unverified",
+  verifiedRoleIds: [],
+  verifyChannelId: "",
+  cooldownSeconds: 90,
+  message:
+    "{user} you need to **verify** to get full access to this channel — head to {verify} and verify. Chatting unlocks once you're verified.",
+  ...(config.verification || {})
+};
+
+const verifyNagAt = new Map(); // userId -> ts
+
+function isUnverifiedMember(member) {
+  if (!member || isStaff(member)) return false;
+  const roles = member.roles?.cache;
+  if (!roles || typeof roles.values !== "function") return false;
+  const list = [...roles.values()];
+  const roleIds = (Array.isArray(verifyCfg.roleIds) ? verifyCfg.roleIds : []).map(String).filter(Boolean);
+  if (roleIds.length && list.some((r) => roleIds.includes(String(r.id)))) return true;
+  let re = /unverified/i;
+  try {
+    if (verifyCfg.roleNamePattern) re = new RegExp(verifyCfg.roleNamePattern, "i");
+  } catch {
+    re = /unverified/i;
+  }
+  if (list.some((r) => re.test(r.name || ""))) return true;
+  // Optional strict mode: if verified role IDs are configured, anyone without
+  // one counts as unverified too.
+  const verifiedIds = (Array.isArray(verifyCfg.verifiedRoleIds) ? verifyCfg.verifiedRoleIds : []).map(String).filter(Boolean);
+  if (verifiedIds.length && !list.some((r) => verifiedIds.includes(String(r.id)))) return true;
+  return false;
+}
+
+function findVerifyChannel(guild) {
+  if (!guild) return null;
+  const id = String(verifyCfg.verifyChannelId || config.channels?.verify || "");
+  if (id) {
+    const byId = guild.channels.cache.get(id);
+    if (byId) return byId;
+  }
+  return (
+    guild.channels.cache.find((c) => c.isTextBased?.() && /^verify|^verification/i.test(c.name || "")) || null
+  );
+}
+
+/**
+ * If an unverified member types in the chat channel, tell them to verify.
+ * Returns true when the message was handled here (no AI reply, no snooze).
+ */
+async function handleUnverifiedChatMessage(message) {
+  if (!verifyCfg.enabled) return false;
+  if (!message.guild || message.author.bot) return false;
+  const channel = message.channel;
+  const chatIds = new Set(
+    [config.channels?.chat, ...(chatCfg.channels || [])].filter(Boolean).map(String)
+  );
+  if (!chatIds.has(String(channel.id))) return false;
+  const member = message.member || (await message.guild.members.fetch(message.author.id).catch(() => null));
+  if (!isUnverifiedMember(member)) return false;
+  const now = Date.now();
+  const cooldownMs = Math.max(5, Number(verifyCfg.cooldownSeconds) || 90) * 1000;
+  const last = verifyNagAt.get(message.author.id) || 0;
+  if (now - last >= cooldownMs) {
+    verifyNagAt.set(message.author.id, now);
+    if (verifyNagAt.size > 500) {
+      for (const [k, ts] of verifyNagAt) if (now - ts > 60 * 60 * 1000) verifyNagAt.delete(k);
+    }
+    const verifyCh = findVerifyChannel(message.guild);
+    const verifyRef = verifyCh ? `<#${verifyCh.id}>` : "the verify step";
+    const text = String(verifyCfg.message || "Please verify to get full access to this channel.")
+      .replace(/\{user\}/g, `<@${message.author.id}>`)
+      .replace(/\{verify\}/g, verifyRef)
+      .replace(/\{channel\}/g, `<#${channel.id}>`);
+    const me = message.guild.members.me;
+    const perms = me ? channel.permissionsFor(me) : null;
+    if (perms && !perms.has("SendMessages")) return true;
+    const sent = await message
+      .reply({ content: text, allowedMentions: { users: [message.author.id], roles: [], parse: [] } })
+      .catch(() => channel.send({ content: text, allowedMentions: { users: [message.author.id], roles: [], parse: [] } }).catch(() => null));
+    if (sent) await addCleanupReaction(sent);
+    console.log(`[verify-gate] ${channel.name}: reminded ${message.author.tag} to verify`);
+  }
+  return true;
+}
+
+/* ------------------------------------------------------------------ */
 /* Safety: duplicate prevention, response locks, fetch timeout         */
 /* ------------------------------------------------------------------ */
 
@@ -2828,6 +2919,7 @@ async function handleGeneralMessage(message) {
   if (!message.guild || message.author.bot) return;
   const channel = message.channel;
   if (isTicketChannel(channel)) return;
+  if (await handleUnverifiedChatMessage(message)) return;
   // Told to be quiet here — ack once, then stay silent until called by name.
   if (wantsBotQuiet(message.content) && !isStaff(message.member) && !isDirectBotMention(message)) {
     snoozeChannel(channel.id);
