@@ -1462,6 +1462,8 @@ const verifyCfg = {
 
 const verifyNagAt = new Map(); // userId -> ts
 
+const DEFAULT_UNVERIFIED_PATTERN = "unverified|not[\\s_-]*verified|un[\\s_-]*verified";
+
 function isUnverifiedMember(member) {
   if (!member || isStaff(member)) return false;
   const roles = member.roles?.cache;
@@ -1469,11 +1471,11 @@ function isUnverifiedMember(member) {
   const list = [...roles.values()];
   const roleIds = (Array.isArray(verifyCfg.roleIds) ? verifyCfg.roleIds : []).map(String).filter(Boolean);
   if (roleIds.length && list.some((r) => roleIds.includes(String(r.id)))) return true;
-  let re = /unverified/i;
+  let re = new RegExp(DEFAULT_UNVERIFIED_PATTERN, "i");
   try {
     if (verifyCfg.roleNamePattern) re = new RegExp(verifyCfg.roleNamePattern, "i");
   } catch {
-    re = /unverified/i;
+    re = new RegExp(DEFAULT_UNVERIFIED_PATTERN, "i");
   }
   if (list.some((r) => re.test(r.name || ""))) return true;
   // Optional strict mode: if verified role IDs are configured, anyone without
@@ -1483,7 +1485,7 @@ function isUnverifiedMember(member) {
   return false;
 }
 
-function findVerifyChannel(guild) {
+function findVerifyChannel(guild, excludeId) {
   if (!guild) return null;
   const id = String(verifyCfg.verifyChannelId || config.channels?.verify || "");
   if (id) {
@@ -1491,7 +1493,12 @@ function findVerifyChannel(guild) {
     if (byId) return byId;
   }
   return (
-    guild.channels.cache.find((c) => c.isTextBased?.() && /^verify|^verification/i.test(c.name || "")) || null
+    guild.channels.cache.find(
+      (c) =>
+        c.isTextBased?.() &&
+        String(c.id) !== String(excludeId || "") &&
+        /verif/i.test(c.name || "")
+    ) || null
   );
 }
 
@@ -1503,21 +1510,21 @@ async function handleUnverifiedChatMessage(message) {
   if (!verifyCfg.enabled) return false;
   if (!message.guild || message.author.bot) return false;
   const channel = message.channel;
-  const chatIds = new Set(
-    [config.channels?.chat, ...(chatCfg.channels || [])].filter(Boolean).map(String)
-  );
-  if (!chatIds.has(String(channel.id))) return false;
+  if (typeof channel.isTextBased === "function" && !channel.isTextBased()) return false;
+  if (isTicketChannel(channel)) return false;
+  // The verify channel itself is where they're supposed to talk — never nag there.
+  const verifyCh = findVerifyChannel(message.guild, channel.id);
+  if (verifyCh && String(verifyCh.id) === String(channel.id)) return false;
   const member = message.member || (await message.guild.members.fetch(message.author.id).catch(() => null));
   if (!isUnverifiedMember(member)) return false;
   const now = Date.now();
-  const cooldownMs = Math.max(5, Number(verifyCfg.cooldownSeconds) || 90) * 1000;
+  const cooldownMs = Math.max(5, Number(verifyCfg.cooldownSeconds) || 30) * 1000;
   const last = verifyNagAt.get(message.author.id) || 0;
   if (now - last >= cooldownMs) {
     verifyNagAt.set(message.author.id, now);
     if (verifyNagAt.size > 500) {
       for (const [k, ts] of verifyNagAt) if (now - ts > 60 * 60 * 1000) verifyNagAt.delete(k);
     }
-    const verifyCh = findVerifyChannel(message.guild);
     const verifyRef = verifyCh ? `<#${verifyCh.id}>` : "the verify step";
     const text = String(verifyCfg.message || "Please verify to get full access to this channel.")
       .replace(/\{user\}/g, `<@${message.author.id}>`)

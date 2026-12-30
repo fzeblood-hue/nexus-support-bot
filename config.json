@@ -203,10 +203,10 @@
   "verification": {
     "enabled": true,
     "roleIds": [],
-    "roleNamePattern": "unverified",
+    "roleNamePattern": "unverified|not[\\s_-]*verified|un[\\s_-]*verified",
     "verifiedRoleIds": [],
     "verifyChannelId": "",
-    "cooldownSeconds": 90,
+    "cooldownSeconds": 30,
     "message": "{user} you need to **verify** to get full access to this channel — head to {verify} and verify. Chatting unlocks once you're verified."
   }
 }
